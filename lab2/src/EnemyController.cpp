@@ -1,93 +1,83 @@
 #include "EnemyController.h"
 
-#include <memory>
+#include "AbilityContext.h"
 
 EnemyController::EnemyController(RobotMover& mover, AbilityCaster& caster,
 								 Field& field, RandomGenerator& random)
 	: mover_(mover), caster_(caster), field_(field), random_(random) {}
 
-void EnemyController::TakeTurn(Robot& enemy, const Robot& player) {
-	UseAbilities(enemy, player);
-	MoveTowardsPlayer(enemy, player);
+TurnOutcome EnemyController::TakeTurn(Robot& robot) {
+	std::shared_ptr<Robot> opponent = FindVisibleOpponent(robot);
+	std::optional<Position> goal;
+	if (opponent != nullptr) {
+		goal = opponent->GetPosition();
+	}
+	// Если противника не видно, способности получают в качестве цели
+	// собственную клетку робота (например, лечение всё равно имеет смысл)
+	UseAbilities(robot, goal.value_or(robot.GetPosition()));
+	MoveTowards(robot, goal);
+	return TurnOutcome::kFinished;
 }
 
-void EnemyController::UseAbilities(Robot& enemy, const Robot& player) {
-	for (int slot = 0; slot < enemy.GetAbilities().GetCount(); ++slot) {
-		switch (enemy.GetAbilities().Get(slot).GetType()) {
-			case AbilityType::kHealing:
-				HealIfWounded(enemy, slot);
-				break;
-			case AbilityType::kTeleportation:
-				TeleportToPlayer(enemy, player, slot);
-				break;
-			default:
-				// Остальные способности врагам не выдаются
-				break;
+void EnemyController::UseAbilities(Robot& robot, const Position& goal) {
+	AbilityContext context(robot, field_, mover_);
+	for (int slot = 0; slot < robot.GetAbilities().GetCount(); ++slot) {
+		const Ability& ability = robot.GetAbilities().Get(slot);
+		// Способность можно применять сколько угодно раз, пока хватает энергии
+		bool keep_casting = true;
+		while (keep_casting) {
+			std::optional<Position> target = ability.FindAutoTarget(context, goal);
+			keep_casting = target.has_value() &&
+						   caster_.Cast(robot, slot, *target) == AbilityResult::kUsed;
 		}
 	}
 }
 
-void EnemyController::HealIfWounded(Robot& enemy, int slot) {
-	Position enemy_position = field_.FindRobotPosition(enemy);
-	// Способность можно применять сколько угодно раз, пока хватает энергии
-	while (enemy.GetHealth() * kPercentBase <
-		   enemy.GetMaxHealth() * kHealThresholdPercent) {
-		if (caster_.Cast(enemy, slot, enemy_position) != AbilityResult::kUsed) {
-			return;
-		}
-	}
-}
-
-void EnemyController::TeleportToPlayer(Robot& enemy, const Robot& player,
-									   int slot) {
-	if (!CanSeePlayer(enemy, player)) {
-		return;
-	}
-	Position player_position = field_.FindRobotPosition(player);
-	if (field_.FindRobotPosition(enemy).GetChebyshevDistanceTo(player_position) <
-		kTeleportMinDistance) {
-		return;
-	}
-	for (const Position& target : player_position.GetNeighbors()) {
-		// Неподходящую клетку пропускаем, при любом другом исходе - стоп
-		if (caster_.Cast(enemy, slot, target) != AbilityResult::kInvalidTarget) {
-			return;
-		}
-	}
-}
-
-void EnemyController::MoveTowardsPlayer(Robot& enemy, const Robot& player) {
+void EnemyController::MoveTowards(Robot& robot,
+								  const std::optional<Position>& goal) {
 	int failed_attempts = 0;
-	while (enemy.HasMovementPoints() && failed_attempts < kMaxFailedAttempts) {
-		Direction direction = ChooseDirection(enemy, player);
-		if (IsTeammateInDirection(enemy, direction)) {
+	bool can_keep_moving = true;
+	while (can_keep_moving && robot.HasMovementPoints() &&
+		   failed_attempts < kMaxFailedAttempts) {
+		Direction direction = ChooseDirection(robot, goal);
+		if (IsTeammateInDirection(robot, direction)) {
 			++failed_attempts;
-			continue;
-		}
-		MoveResult result = mover_.TryMove(enemy, direction);
-		if (result == MoveResult::kBlocked ||
-			result == MoveResult::kNotEnoughMovementPoints) {
-			++failed_attempts;
-		} else if (result == MoveResult::kNotEnoughEnergy ||
-				   result == MoveResult::kSlowed) {
-			return;
+		} else {
+			MoveResult result = mover_.TryMove(robot, direction);
+			if (result == MoveResult::kBlocked ||
+				result == MoveResult::kNotEnoughMovementPoints) {
+				++failed_attempts;
+			}
+			can_keep_moving = result != MoveResult::kNotEnoughEnergy &&
+							  result != MoveResult::kSlowed;
 		}
 	}
 }
 
-bool EnemyController::CanSeePlayer(const Robot& enemy,
-								   const Robot& player) const {
-	return field_.FindRobotPosition(enemy).GetChebyshevDistanceTo(
-			   field_.FindRobotPosition(player)) <= enemy.GetVisionRadius();
+std::shared_ptr<Robot> EnemyController::FindVisibleOpponent(
+	const Robot& robot) const {
+	std::shared_ptr<Robot> nearest;
+	int nearest_distance = 0;
+	for (const std::shared_ptr<Robot>& other :
+		 field_.GetRobotsAround(robot.GetPosition(), robot.GetVisionRadius())) {
+		int distance =
+			robot.GetPosition().GetChebyshevDistanceTo(other->GetPosition());
+		if (robot.IsEnemyOf(*other) &&
+			(nearest == nullptr || distance < nearest_distance)) {
+			nearest = other;
+			nearest_distance = distance;
+		}
+	}
+	return nearest;
 }
 
-Direction EnemyController::ChooseDirection(const Robot& enemy,
-										   const Robot& player) {
-	if (!CanSeePlayer(enemy, player)) {
+Direction EnemyController::ChooseDirection(const Robot& robot,
+										   const std::optional<Position>& goal) {
+	if (!goal.has_value()) {
 		return GetRandomDirection();
 	}
-	std::vector<Direction> directions = GetDirectionsTowards(
-		field_.FindRobotPosition(enemy), field_.FindRobotPosition(player));
+	std::vector<Direction> directions =
+		GetDirectionsTowards(robot.GetPosition(), *goal);
 	int index = random_.GetNumber(0, static_cast<int>(directions.size()) - 1);
 	return directions[static_cast<std::size_t>(index)];
 }
@@ -112,9 +102,9 @@ std::vector<Direction> EnemyController::GetDirectionsTowards(
 	return directions;
 }
 
-bool EnemyController::IsTeammateInDirection(const Robot& enemy,
+bool EnemyController::IsTeammateInDirection(const Robot& robot,
 											Direction direction) const {
-	Position target = field_.FindRobotPosition(enemy).MovedTo(direction);
+	Position target = robot.GetPosition().MovedTo(direction);
 	std::shared_ptr<Robot> other_robot = field_.GetRobotAt(target);
-	return other_robot != nullptr && !enemy.IsEnemyOf(*other_robot);
+	return other_robot != nullptr && !robot.IsEnemyOf(*other_robot);
 }

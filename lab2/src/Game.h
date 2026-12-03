@@ -35,8 +35,12 @@ class Game {
 	RobotConfig CreateEnemyConfig() const;
 
 	GameStatus PlayTurn();
-	bool ExecutePlayerActions();
+	// Ход любого робота: игрок и компьютер управляются через один интерфейс
+	TurnOutcome PlayRobotTurn(Robot& robot, RobotController& controller);
 	void ExecuteEnemyActions();
+	GameStatus EvaluateStatus() const;
+	// Перед каждой командой игрока: убрать уничтоженных, обновить и показать поле
+	void PrepareForPlayerCommand();
 	void FinishTurn();
 	void UpdateFactories();
 	void RemoveDeadEnemies();

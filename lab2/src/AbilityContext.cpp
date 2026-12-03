@@ -16,7 +16,7 @@ RobotMover& AbilityContext::GetMover() const {
 }
 
 Position AbilityContext::GetUserPosition() const {
-	return field_.FindRobotPosition(user_);
+	return user_.GetPosition();
 }
 
 bool AbilityContext::IsInRange(const Position& target, int range) const {

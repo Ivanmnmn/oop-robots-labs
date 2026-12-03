@@ -6,6 +6,7 @@
 
 #include "AbilitySet.h"
 #include "Inventory.h"
+#include "Position.h"
 #include "RobotConfig.h"
 #include "Status.h"
 #include "StatusContainer.h"
@@ -32,6 +33,10 @@ class Robot {
 	int GetVisionRadius() const;
 	int GetMovementPointsLeft() const;
 	bool HasMovementPoints() const;
+
+	// Клетка, на которой стоит робот
+	bool IsOnField() const;
+	const Position& GetPosition() const;
 
 	// Урон сначала поглощают статусы (щит), остаток идёт по здоровью
 	void TakeDamage(int amount);
@@ -75,6 +80,8 @@ class Robot {
 	bool TakeRankReward();
 
  private:
+	friend class Field;
+
 	static constexpr int kInteractionEnergyCost = 10;
 	static constexpr int kHealAmount = 10;
 	static constexpr int kEnergyRegenPerTurn = 5;
@@ -87,6 +94,8 @@ class Robot {
 	void CheckAmount(int amount) const;
 	void CheckInventory() const;
 	void RankUp();
+	void SetPosition(const Position& position);
+	void ClearPosition();
 
 	Team team_;
 	int max_health_;
@@ -104,6 +113,7 @@ class Robot {
 	StatusContainer statuses_;
 	AbilitySet abilities_;
 	std::optional<Inventory> inventory_;
+	std::optional<Position> position_;
 };
 
 #endif  // ROBOT_H_

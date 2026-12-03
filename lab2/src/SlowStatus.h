@@ -12,6 +12,7 @@ class SlowStatus : public TimedStatus {
 	SlowStatus();
 
 	StatusType GetType() const override;
+	std::string GetName() const override;
 	std::unique_ptr<Status> Clone() const override;
 	bool BlocksMovement() const override;
 };

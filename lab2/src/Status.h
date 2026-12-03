@@ -2,6 +2,7 @@
 #define STATUS_H_
 
 #include <memory>
+#include <string>
 
 #include "StatusType.h"
 
@@ -15,6 +16,7 @@ class Status {
 	virtual ~Status() = default;
 
 	virtual StatusType GetType() const = 0;
+	virtual std::string GetName() const = 0;
 	// Величина, которая складывается при повторном наложении:
 	// оставшиеся ходы или единицы щита
 	virtual int GetAmount() const = 0;

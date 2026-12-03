@@ -10,12 +10,15 @@ class AreaStrike : public LeveledAbility {
 	AreaStrike();
 
 	AbilityType GetType() const override;
+	std::string GetName() const override;
 	int GetEnergyCost() const override;
 	bool NeedsTarget() const override;
 	bool CanApply(const AbilityContext& context,
 				  const Position& target) const override;
 	void Apply(const AbilityContext& context,
 			   const Position& target) const override;
+	std::optional<Position> FindAutoTarget(const AbilityContext& context,
+										   const Position& goal) const override;
 
  private:
 	static constexpr int kEnergyCost = 15;

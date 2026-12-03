@@ -9,6 +9,7 @@ class EnergyCell : public Item {
 	static constexpr int kEnergyRestored = 20;
 
 	ItemType GetType() const override;
+	std::string GetName() const override;
 	void Use(Robot& user) const override;
 	std::unique_ptr<Item> Clone() const override;
 };

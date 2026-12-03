@@ -11,6 +11,7 @@ class AttackBoostStatus : public TimedStatus {
 	explicit AttackBoostStatus(int turns);
 
 	StatusType GetType() const override;
+	std::string GetName() const override;
 	std::unique_ptr<Status> Clone() const override;
 	int GetAttackBonus() const override;
 };

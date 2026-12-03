@@ -43,7 +43,7 @@ void ConsoleRenderer::RenderStatus(const Robot& player, int turn_number) const {
 	RenderStatuses(player);
 	RenderAbilities(player.GetAbilities());
 	RenderInventory(player);
-	output_ << "Режим отображения: " << names_.GetViewModeName(view_mode_) << '\n';
+	output_ << "Режим отображения: " << kViewModeNames[static_cast<std::size_t>(view_mode_)] << '\n';
 	RenderControls();
 }
 
@@ -87,8 +87,8 @@ void ConsoleRenderer::RenderAbilityResult(AbilityResult result) const {
 	}
 }
 
-void ConsoleRenderer::RenderItemUsed(ItemType type) const {
-	output_ << "Использован предмет: " << names_.GetItemName(type) << ".\n";
+void ConsoleRenderer::RenderItemUsed(const Item& item) const {
+	output_ << "Использован предмет: " << item.GetName() << ".\n";
 }
 
 void ConsoleRenderer::RenderNoSuchItem() const {
@@ -100,10 +100,10 @@ void ConsoleRenderer::RenderTargetPrompt() const {
 }
 
 void ConsoleRenderer::RenderStartingAbilityChoice(
-	const std::vector<AbilityType>& types) const {
+	const std::vector<std::string>& ability_names) const {
 	output_ << "Выберите стартовую способность:\n";
-	for (std::size_t index = 0; index < types.size(); ++index) {
-		output_ << index + 1 << ") " << names_.GetAbilityName(types[index]) << '\n';
+	for (std::size_t index = 0; index < ability_names.size(); ++index) {
+		output_ << index + 1 << ") " << ability_names[index] << '\n';
 	}
 	output_ << "> ";
 }
@@ -116,9 +116,9 @@ void ConsoleRenderer::RenderRankRewards(
 		output_ << index + 1 << ") ";
 		if (reward.current_level == 0) {
 			output_ << "Новая способность: "
-					<< names_.GetAbilityName(reward.ability_type);
+					<< reward.ability_name;
 		} else {
-			output_ << "Улучшить: " << names_.GetAbilityName(reward.ability_type)
+			output_ << "Улучшить: " << reward.ability_name
 					<< " (ур. " << reward.current_level << " -> "
 					<< reward.current_level + 1 << ")";
 		}
@@ -159,7 +159,7 @@ void ConsoleRenderer::RenderStatuses(const Robot& player) const {
 		output_ << " нет";
 	}
 	for (const std::unique_ptr<Status>& status : player.GetStatuses().GetAll()) {
-		output_ << ' ' << names_.GetStatusName(status->GetType()) << '('
+		output_ << ' ' << status->GetName() << '('
 				<< status->GetAmount() << ')';
 	}
 	output_ << '\n';
@@ -170,7 +170,7 @@ void ConsoleRenderer::RenderAbilities(const AbilitySet& abilities) const {
 	for (int slot = 0; slot < abilities.GetCount(); ++slot) {
 		const Ability& ability = abilities.Get(slot);
 		output_ << "  " << slot + 1 << ") "
-				<< names_.GetAbilityName(ability.GetType()) << " ур."
+				<< ability.GetName() << " ур."
 				<< ability.GetLevel() << " (" << ability.GetEnergyCost()
 				<< " эн.)";
 	}
@@ -186,7 +186,7 @@ void ConsoleRenderer::RenderInventory(const Robot& player) const {
 			<< inventory.GetCapacity() << "):";
 	for (int slot = 0; slot < inventory.GetItemCount(); ++slot) {
 		output_ << "  " << slot + 1 << ") "
-				<< names_.GetItemName(inventory.GetItem(slot).GetType());
+				<< inventory.GetItem(slot).GetName();
 	}
 	output_ << '\n';
 }

@@ -87,6 +87,17 @@ bool Robot::HasMovementPoints() const {
 	return movement_points_left_ > 0;
 }
 
+bool Robot::IsOnField() const {
+	return position_.has_value();
+}
+
+const Position& Robot::GetPosition() const {
+	if (!position_.has_value()) {
+		throw std::logic_error("Робот не стоит на поле");
+	}
+	return *position_;
+}
+
 void Robot::TakeDamage(int amount) {
 	CheckAmount(amount);
 	int health_damage = statuses_.AbsorbDamage(amount);
@@ -242,6 +253,14 @@ void Robot::CheckInventory() const {
 	if (!HasInventory()) {
 		throw std::logic_error("У этого робота нет инвентаря");
 	}
+}
+
+void Robot::SetPosition(const Position& position) {
+	position_ = position;
+}
+
+void Robot::ClearPosition() {
+	position_.reset();
 }
 
 void Robot::RankUp() {

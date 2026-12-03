@@ -12,6 +12,10 @@ AbilityType AreaStrike::GetType() const {
 	return AbilityType::kAreaStrike;
 }
 
+std::string AreaStrike::GetName() const {
+	return "Удар вокруг";
+}
+
 int AreaStrike::GetEnergyCost() const {
 	return kEnergyCost;
 }
@@ -39,6 +43,20 @@ void AreaStrike::Apply(const AbilityContext& context,
 			target->ApplyStatus(std::make_unique<OverloadStatus>());
 		}
 	}
+}
+
+std::optional<Position> AreaStrike::FindAutoTarget(
+	const AbilityContext& context, const Position& /*goal*/) const {
+	const Robot& user = context.GetUser();
+	bool has_enemy_around = false;
+	for (const std::shared_ptr<Robot>& robot :
+		 context.GetField().GetRobotsAround(user.GetPosition(), GetRadius())) {
+		has_enemy_around = has_enemy_around || user.IsEnemyOf(*robot);
+	}
+	if (!has_enemy_around) {
+		return std::nullopt;
+	}
+	return user.GetPosition();
 }
 
 int AreaStrike::GetRadius() const {
