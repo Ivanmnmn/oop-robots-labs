@@ -1,0 +1,38 @@
+@startuml 07_lab2_fixes
+title Исправления ЛР2: робот, поле, контроллеры
+skinparam classAttributeIconSize 0
+hide empty members
+
+class Field {
+  +PlaceRobot(robot, position)
+  +MoveRobot(robot, target)
+  +RemoveRobot(robot)
+  -CheckRobotOnField(robot)
+}
+class Robot {
+  +IsOnField(): bool
+  +GetPosition(): const Position&
+  -SetPosition(position)  // friend Field
+  -position_: optional<Position>
+}
+interface RobotController {
+  +TakeTurn(Robot&): TurnOutcome
+}
+class PlayerController {
+  +TakeTurn(Robot&): TurnOutcome
+}
+class EnemyController {
+  +TakeTurn(Robot&): TurnOutcome
+}
+interface Ability {
+  +GetName(): string
+  +CanApply(context, target)
+  +Apply(context, target)
+  +FindAutoTarget(context, goal)
+}
+
+Field o-- Robot : меняет позицию
+RobotController <|.. PlayerController
+RobotController <|.. EnemyController
+Ability <.. EnemyController : FindAutoTarget
+@enduml

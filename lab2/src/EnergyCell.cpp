@@ -6,6 +6,10 @@ ItemType EnergyCell::GetType() const {
 	return ItemType::kEnergyCell;
 }
 
+std::string EnergyCell::GetName() const {
+	return "Энергоячейка";
+}
+
 void EnergyCell::Use(Robot& user) const {
 	user.RestoreEnergy(kEnergyRestored);
 }

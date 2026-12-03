@@ -2,6 +2,8 @@
 
 #include <stdexcept>
 
+#include "Robot.h"
+
 Field::Field(int row_count, int column_count)
 	: row_count_(row_count), column_count_(column_count) {
 	if (row_count < kMinSize || row_count > kMaxSize ||
@@ -71,33 +73,33 @@ bool Field::PlaceRobot(const std::shared_ptr<Robot>& robot,
 	if (robot == nullptr) {
 		throw std::invalid_argument("Пустой указатель на робота");
 	}
-	if (robot_positions_.count(robot.get()) > 0) {
+	if (robot->IsOnField()) {
 		throw std::logic_error("Робот уже стоит на поле");
 	}
 	if (!CanStandAt(position)) {
 		return false;
 	}
 	GetMutableCell(position).SetOccupant(robot);
-	robot_positions_.insert_or_assign(robot.get(), position);
+	robot->SetPosition(position);
 	return true;
 }
 
-void Field::MoveRobot(const Robot& robot, const Position& target) {
-	Position current = FindRobotPosition(robot);
+void Field::MoveRobot(Robot& robot, const Position& target) {
+	CheckRobotOnField(robot);
 	if (!CanStandAt(target)) {
 		throw std::logic_error("Робот не может встать на эту клетку");
 	}
-	Cell& current_cell = GetMutableCell(current);
+	Cell& current_cell = GetMutableCell(robot.GetPosition());
 	std::shared_ptr<Robot> moving_robot = current_cell.GetOccupant();
 	current_cell.ClearOccupant();
 	GetMutableCell(target).SetOccupant(moving_robot);
-	robot_positions_.insert_or_assign(&robot, target);
+	robot.SetPosition(target);
 }
 
-void Field::RemoveRobot(const Robot& robot) {
-	Position position = FindRobotPosition(robot);
-	GetMutableCell(position).ClearOccupant();
-	robot_positions_.erase(&robot);
+void Field::RemoveRobot(Robot& robot) {
+	CheckRobotOnField(robot);
+	GetMutableCell(robot.GetPosition()).ClearOccupant();
+	robot.ClearPosition();
 }
 
 std::shared_ptr<Robot> Field::GetRobotAt(const Position& position) const {
@@ -124,14 +126,6 @@ std::vector<std::shared_ptr<Robot>> Field::GetRobotsAround(
 	return robots;
 }
 
-Position Field::FindRobotPosition(const Robot& robot) const {
-	auto found = robot_positions_.find(&robot);
-	if (found == robot_positions_.end()) {
-		throw std::out_of_range("Робота нет на поле");
-	}
-	return found->second;
-}
-
 std::optional<Position> Field::FindFreeCellAround(const Position& top_left,
 												  int area_size) const {
 	Position corner(top_left.GetRow() - 1, top_left.GetColumn() - 1);
@@ -152,6 +146,13 @@ int Field::ToCheckedIndex(const Position& position) const {
 
 Cell& Field::GetMutableCell(const Position& position) {
 	return cells_[ToCheckedIndex(position)];
+}
+
+void Field::CheckRobotOnField(const Robot& robot) const {
+	if (!robot.IsOnField() ||
+		GetCell(robot.GetPosition()).GetOccupant().get() != &robot) {
+		throw std::logic_error("Робота нет на этом поле");
+	}
 }
 
 std::vector<Position> Field::CollectAreaPositions(const Position& top_left,

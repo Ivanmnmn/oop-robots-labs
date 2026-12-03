@@ -1,0 +1,36 @@
+@startuml 06_logging
+title Логирование
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface GameEventListener {
+  +OnEvent(GameEvent)
+}
+class "EventLogger<Sink>" as EventLogger_Sink_ {
+  +OnEvent(GameEvent)
+  -FormatLine(event): string
+  -filter_: const LogFilter&
+  -sink_: Sink
+}
+class LogFilter {
+  +IsEnabled(category): bool
+  +Toggle(category)
+}
+class SingleFileLogSink {
+  +Write(event, line)  // game.log
+}
+class SplitFileLogSink {
+  +Write(event, line)
+  // info.log / errors.log
+}
+class GameEvent {
+  +GetCategory(): EventCategory
+  +IsError(): bool
+}
+
+GameEventListener <|.. EventLogger_Sink_
+EventLogger_Sink_ o-- LogFilter
+EventLogger_Sink_ *-- SingleFileLogSink : Sink =
+EventLogger_Sink_ *-- SplitFileLogSink : или
+GameEvent <.. EventLogger_Sink_
+@enduml

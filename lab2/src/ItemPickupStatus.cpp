@@ -16,6 +16,10 @@ StatusType ItemPickupStatus::GetType() const {
 	return StatusType::kItemPickup;
 }
 
+std::string ItemPickupStatus::GetName() const {
+	return "Получение предмета";
+}
+
 int ItemPickupStatus::GetAmount() const {
 	return 1;
 }

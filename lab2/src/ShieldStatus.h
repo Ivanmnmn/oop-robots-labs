@@ -10,6 +10,7 @@ class ShieldStatus : public StatusBase {
 	explicit ShieldStatus(int amount);
 
 	StatusType GetType() const override;
+	std::string GetName() const override;
 	int GetAmount() const override;
 	std::unique_ptr<Status> Clone() const override;
 	void StackWith(const Status& same_status) override;

@@ -4,3 +4,5 @@ build/
 lab1/src_backup_before_fixes/
 *.log
 saves/
+savegame.txt
+*.tmp

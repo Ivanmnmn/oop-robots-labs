@@ -117,7 +117,7 @@ int main() {
 		assert(w.caster.Cast(*player, slot, Position(2, 2)) == AbilityResult::kInvalidTarget);
 		assert(w.caster.Cast(*player, slot, Position(3, 3)) == AbilityResult::kInvalidTarget);
 		assert(w.caster.Cast(*player, slot, Position(5, 5)) == AbilityResult::kUsed);
-		assert(w.field.FindRobotPosition(*player) == Position(5, 5));
+		assert(player->GetPosition() == Position(5, 5));
 		assert(player->GetEnergy() == 85);
 		assert(player->GetAbilities().Get(slot).GetEnergyCost() == 15);
 		player->GetAbilities().Get(slot).Upgrade();

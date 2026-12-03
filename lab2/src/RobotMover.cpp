@@ -9,7 +9,7 @@ MoveResult RobotMover::TryMove(Robot& robot, Direction direction) {
 	if (!robot.HasMovementPoints()) {
 		return MoveResult::kNotEnoughMovementPoints;
 	}
-	Position target = field_.FindRobotPosition(robot).MovedTo(direction);
+	Position target = robot.GetPosition().MovedTo(direction);
 	if (!field_.IsInside(target)) {
 		return MoveResult::kBlocked;
 	}

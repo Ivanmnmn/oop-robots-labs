@@ -9,6 +9,7 @@ class AttackBooster : public Item {
 	static constexpr int kBoostTurns = 3;
 
 	ItemType GetType() const override;
+	std::string GetName() const override;
 	void Use(Robot& user) const override;
 	std::unique_ptr<Item> Clone() const override;
 };

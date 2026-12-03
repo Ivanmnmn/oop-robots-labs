@@ -1,7 +1,6 @@
 #ifndef FIELD_H_
 #define FIELD_H_
 
-#include <map>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -30,30 +29,30 @@ class Field {
 	void RemoveCellStatus(const Position& position, int index);
 	bool PlaceFactory(const Position& top_left, int size);
 
+	// Поле - единственное место, где меняется позиция робота: клетка и
+	// сам робот обновляются вместе.
 	bool PlaceRobot(const std::shared_ptr<Robot>& robot,
 					const Position& position);
-	void MoveRobot(const Robot& robot, const Position& target);
-	void RemoveRobot(const Robot& robot);
+	void MoveRobot(Robot& robot, const Position& target);
+	void RemoveRobot(Robot& robot);
 	std::shared_ptr<Robot> GetRobotAt(const Position& position) const;
 	// Роботы на расстоянии от 1 до radius клеток от center
 	std::vector<std::shared_ptr<Robot>> GetRobotsAround(const Position& center,
 														int radius) const;
-	Position FindRobotPosition(const Robot& robot) const;
 	std::optional<Position> FindFreeCellAround(const Position& top_left,
 											   int area_size) const;
 
  private:
 	int ToCheckedIndex(const Position& position) const;
 	Cell& GetMutableCell(const Position& position);
+	// Проверяет, что робот действительно стоит на этом поле
+	void CheckRobotOnField(const Robot& robot) const;
 	std::vector<Position> CollectAreaPositions(const Position& top_left,
 											   int size) const;
 
 	int row_count_;
 	int column_count_;
 	std::vector<Cell> cells_;
-	// Адрес робота - только ключ для быстрого поиска позиции, через него
-	// к роботу не обращаются (робот берётся из клетки через weak_ptr).
-	std::map<const Robot*, Position> robot_positions_;
 };
 
 #endif  // FIELD_H_

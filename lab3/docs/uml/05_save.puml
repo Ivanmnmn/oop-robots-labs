@@ -1,0 +1,44 @@
+@startuml 05_save
+title Сохранение и загрузка
+skinparam classAttributeIconSize 0
+hide empty members
+
+class GameApplication {
+  -Save(session)
+  -TryLoad(): unique_ptr<GameSession>
+}
+class SaveManager {
+  +Save(session)
+  +Load(events): LoadedGame
+}
+class SaveFile {
+  +Write(content)  // temp + rename
+  +Read(): string  // checksum
+  -CalculateChecksum(content)
+}
+class WorldSerializer {
+  +Write(world, mode, output)
+  +Read(input, events): LoadedGame
+  -ReadField(reader, ...)
+  -ReadRobot(reader, team)
+}
+class TokenReader {
+  +ReadInt(what, min, max): int
+  +Expect(word)
+}
+struct LoadedGame {
+  +mode: GameMode
+  +world: unique_ptr<GameWorld>
+}
+class SessionFactory {
+  +Restore(LoadedGame)
+}
+
+GameApplication *-- SaveManager
+GameApplication *-- SessionFactory
+SaveManager *-- SaveFile
+SaveManager *-- WorldSerializer
+TokenReader <.. WorldSerializer
+LoadedGame <.. WorldSerializer : создаёт
+LoadedGame <.. SessionFactory
+@enduml

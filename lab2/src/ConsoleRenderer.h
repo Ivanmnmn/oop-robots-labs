@@ -1,16 +1,16 @@
 #ifndef CONSOLE_RENDERER_H_
 #define CONSOLE_RENDERER_H_
 
+#include <array>
 #include <ostream>
 #include <string>
 #include <vector>
 
 #include "AbilityResult.h"
 #include "AbilitySet.h"
-#include "DisplayNames.h"
 #include "Field.h"
 #include "GameStatus.h"
-#include "ItemType.h"
+#include "Item.h"
 #include "MoveResult.h"
 #include "RankReward.h"
 #include "Robot.h"
@@ -30,10 +30,11 @@ class ConsoleRenderer {
 	void RenderStatus(const Robot& player, int turn_number) const;
 	void RenderMoveResult(MoveResult result) const;
 	void RenderAbilityResult(AbilityResult result) const;
-	void RenderItemUsed(ItemType type) const;
+	void RenderItemUsed(const Item& item) const;
 	void RenderNoSuchItem() const;
 	void RenderTargetPrompt() const;
-	void RenderStartingAbilityChoice(const std::vector<AbilityType>& types) const;
+	void RenderStartingAbilityChoice(
+		const std::vector<std::string>& ability_names) const;
 	void RenderRankRewards(const std::vector<RankReward>& rewards) const;
 	void RenderInvalidChoice() const;
 	void RenderUnknownCommand() const;
@@ -41,6 +42,10 @@ class ConsoleRenderer {
 
  private:
 	static constexpr int kViewModeCount = 4;
+	// Названия режимов в порядке значений ViewMode
+	static constexpr std::array<const char*, kViewModeCount> kViewModeNames = {
+		"стандартный", "подсветка врагов", "подсветка непроходимых клеток",
+		"подсветка клеток со статусами"};
 	static constexpr const char* kResetColor = "\033[0m";
 	static constexpr const char* kEnemyColor = "\033[1;31m";
 	static constexpr const char* kImpassableColor = "\033[30;43m";
@@ -61,7 +66,6 @@ class ConsoleRenderer {
 								  bool is_known_impassable) const;
 
 	std::ostream& output_;
-	DisplayNames names_;
 	ViewMode view_mode_;
 };
 

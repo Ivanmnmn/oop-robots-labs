@@ -12,6 +12,7 @@ class BurningStatus : public TimedStatus {
 	explicit BurningStatus(int turns);
 
 	StatusType GetType() const override;
+	std::string GetName() const override;
 	std::unique_ptr<Status> Clone() const override;
 	int OnTurnEnd() override;
 };

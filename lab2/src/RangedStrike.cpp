@@ -11,6 +11,10 @@ AbilityType RangedStrike::GetType() const {
 	return AbilityType::kRangedStrike;
 }
 
+std::string RangedStrike::GetName() const {
+	return "Дальний удар";
+}
+
 int RangedStrike::GetEnergyCost() const {
 	return kEnergyCost;
 }
@@ -33,6 +37,15 @@ void RangedStrike::Apply(const AbilityContext& context,
 	if (victim->IsAlive()) {
 		victim->ApplyStatus(std::make_unique<BurningStatus>(kBurningTurns));
 	}
+}
+
+std::optional<Position> RangedStrike::FindAutoTarget(
+	const AbilityContext& context, const Position& goal) const {
+	if (!CanApply(context, goal) ||
+		!context.GetUser().IsEnemyOf(*context.GetField().GetRobotAt(goal))) {
+		return std::nullopt;
+	}
+	return goal;
 }
 
 int RangedStrike::GetDamage() const {

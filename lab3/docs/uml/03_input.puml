@@ -1,0 +1,51 @@
+@startuml 03_input
+title Ввод и управление
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface CommandSource {
+  +ReadCommand(): Command
+  +ReadTarget(): optional<Position>
+  +ReadNumber(): optional<int>
+  +IsClosed(): bool
+}
+class KeyboardInput {
+  -input_: istream&
+  -bindings_: KeyBindings
+  -ToCommand(action): Command
+}
+class KeyBindings {
+  +FindAction(key): optional<InputAction>
+  +GetKey(action): char
+  +Describe(): string
+  -CheckBindings()
+}
+class KeyBindingsFile {
+  +GetBindings(): const KeyBindings&
+  +HasWarning(): bool
+  -ReadKeys(path)
+}
+interface RobotController {
+  +TakeTurn(Robot&): TurnOutcome
+}
+class PlayerController {
+  +TakeTurn(Robot&): TurnOutcome
+  +ChooseStartingAbility(Robot&)
+  -Execute(robot, command)
+}
+class EnemyController {
+  +TakeTurn(Robot&): TurnOutcome
+  -FindVisibleOpponent(robot)
+}
+class ChoiceDialog {
+  +Ask(title, options): optional<int>
+}
+
+CommandSource <|.. KeyboardInput
+KeyboardInput *-- KeyBindings
+KeyBindingsFile *-- KeyBindings
+RobotController <|.. PlayerController
+RobotController <|.. EnemyController
+PlayerController o-- CommandSource : команды
+PlayerController *-- ChoiceDialog
+@enduml

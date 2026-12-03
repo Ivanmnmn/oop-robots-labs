@@ -1,0 +1,62 @@
+@startuml 01_overview
+title Общая диаграмма классов ЛР3
+skinparam classAttributeIconSize 0
+hide empty members
+
+class main <<функция>> {
+}
+class "ApplicationLauncher<Style, LogSink>" as ApplicationLauncher_Style_LogSink_ {
+}
+class KeyBindingsFile {
+}
+class KeyboardInput {
+}
+class "StyledConsoleView<Style>" as StyledConsoleView_Style_ {
+}
+class "EventLogger<Sink>" as EventLogger_Sink_ {
+}
+class EventBroadcaster {
+}
+class GameApplication {
+}
+class SaveManager {
+}
+class SessionFactory {
+}
+interface GameSession {
+}
+class "Game<LevelSource>" as Game_LevelSource_ {
+}
+class PlayerController {
+}
+class EnemyController {
+}
+class GameWorld {
+}
+class Level {
+}
+class Field {
+}
+class Robot {
+}
+
+ApplicationLauncher_Style_LogSink_ <.. main : создаёт и запускает
+ApplicationLauncher_Style_LogSink_ *-- KeyBindingsFile
+ApplicationLauncher_Style_LogSink_ *-- KeyboardInput
+ApplicationLauncher_Style_LogSink_ *-- StyledConsoleView_Style_
+ApplicationLauncher_Style_LogSink_ *-- EventLogger_Sink_
+ApplicationLauncher_Style_LogSink_ *-- EventBroadcaster
+ApplicationLauncher_Style_LogSink_ *-- GameApplication
+GameApplication *-- SaveManager
+GameApplication *-- SessionFactory
+GameSession <.. GameApplication : запускает
+GameSession <|.. Game_LevelSource_
+Game_LevelSource_ <.. SessionFactory : создаёт
+Game_LevelSource_ *-- GameWorld
+Game_LevelSource_ *-- PlayerController
+GameWorld *-- EnemyController
+GameWorld *-- Level
+GameWorld *-- Robot : игрок
+Level *-- Field
+Level *-- Robot : враги
+@enduml

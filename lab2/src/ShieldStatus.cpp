@@ -13,6 +13,10 @@ StatusType ShieldStatus::GetType() const {
 	return StatusType::kShield;
 }
 
+std::string ShieldStatus::GetName() const {
+	return "Щит";
+}
+
 int ShieldStatus::GetAmount() const {
 	return amount_;
 }

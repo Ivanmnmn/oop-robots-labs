@@ -4,6 +4,10 @@ StatusType OverloadStatus::GetType() const {
 	return StatusType::kOverload;
 }
 
+std::string OverloadStatus::GetName() const {
+	return "Перегрузка";
+}
+
 int OverloadStatus::GetAmount() const {
 	return 1;
 }

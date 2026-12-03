@@ -14,7 +14,7 @@ Game::Game(int row_count, int column_count)
 	  player_input_(std::cin),
 	  renderer_(std::cout),
 	  player_controller_(player_input_, renderer_, mover_, ability_caster_,
-						 ability_factory_, field_),
+						 ability_factory_, [this]() { PrepareForPlayerCommand(); }),
 	  turn_number_(0) {
 	Position player_start(kPlayerStartRow, kPlayerStartColumn);
 	LevelBuilder level_builder(random_);
@@ -69,16 +69,31 @@ RobotConfig Game::CreateEnemyConfig() const {
 
 GameStatus Game::PlayTurn() {
 	++turn_number_;
-	player_robot_->StartTurn();
-	if (!ExecutePlayerActions()) {
+	if (PlayRobotTurn(*player_robot_, player_controller_) == TurnOutcome::kQuit) {
 		return GameStatus::kQuit;
 	}
+	RemoveDeadEnemies();
 	ExecuteEnemyActions();
-	if (!player_robot_->IsAlive()) {
-		return GameStatus::kLost;
+	if (player_robot_->IsAlive()) {
+		FinishTurn();
 	}
-	FinishTurn();
 	// Статусы (горение) в конце хода тоже могут уничтожить робота игрока
+	return EvaluateStatus();
+}
+
+TurnOutcome Game::PlayRobotTurn(Robot& robot, RobotController& controller) {
+	robot.StartTurn();
+	return controller.TakeTurn(robot);
+}
+
+void Game::ExecuteEnemyActions() {
+	for (std::size_t index = 0;
+		 index < enemies_.size() && player_robot_->IsAlive(); ++index) {
+		PlayRobotTurn(*enemies_[index], enemy_controller_);
+	}
+}
+
+GameStatus Game::EvaluateStatus() const {
 	if (!player_robot_->IsAlive()) {
 		return GameStatus::kLost;
 	}
@@ -88,31 +103,10 @@ GameStatus Game::PlayTurn() {
 	return GameStatus::kRunning;
 }
 
-bool Game::ExecutePlayerActions() {
-	while (true) {
-		UpdateVisibility();
-		RenderScreen();
-		PlayerTurnResult result = player_controller_.ExecuteCommand(*player_robot_);
-		RemoveDeadEnemies();
-		player_controller_.OfferRankRewards(*player_robot_);
-		if (result == PlayerTurnResult::kQuit) {
-			return false;
-		}
-		if (result == PlayerTurnResult::kEndTurn ||
-			!player_controller_.CanContinueTurn(*player_robot_)) {
-			return true;
-		}
-	}
-}
-
-void Game::ExecuteEnemyActions() {
-	for (const std::shared_ptr<Robot>& enemy : enemies_) {
-		enemy->StartTurn();
-		enemy_controller_.TakeTurn(*enemy, *player_robot_);
-		if (!player_robot_->IsAlive()) {
-			return;
-		}
-	}
+void Game::PrepareForPlayerCommand() {
+	RemoveDeadEnemies();
+	UpdateVisibility();
+	RenderScreen();
 }
 
 void Game::FinishTurn() {
@@ -155,7 +149,7 @@ void Game::RemoveDeadEnemies() {
 }
 
 void Game::UpdateVisibility() {
-	visibility_tracker_.Update(field_.FindRobotPosition(*player_robot_),
+	visibility_tracker_.Update(player_robot_->GetPosition(),
 							   player_robot_->GetVisionRadius());
 }
 
