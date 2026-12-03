@@ -1,0 +1,9 @@
+# <вид> <символ> <цвет: стандартный> <враги> <непроходимые> <статусы>
+hidden  ? none none none none
+floor   . none none none none
+rough   . none none none none
+wall    # none none on_yellow none
+factory F cyan cyan on_yellow cyan
+player  @ green green green green
+enemy   E none red none none
+status  . none none none on_magenta
