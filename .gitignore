@@ -1,0 +1,6 @@
+*.exe
+*.o
+build/
+lab1/src_backup_before_fixes/
+*.log
+saves/
