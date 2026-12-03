@@ -1,0 +1,54 @@
+@startuml 04_view
+title Визуализация и наблюдатели
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface GameEventListener {
+  +OnEvent(GameEvent)
+}
+interface GameObserver {
+  +OnWorldChanged(world)
+  +OnChoiceRequested(title, options)
+  +OnTargetRequested()
+  +OnViewSwitchRequested()
+}
+class EventBroadcaster {
+  +AddListener(listener)
+  -view_: GameObserver&
+  -listeners_: vector<...*>
+}
+class ConsoleView {
+  -RenderField(world)
+  -RenderCell(world, position)
+  -view_mode_: ViewMode
+}
+class "StyledConsoleView<Style>" as StyledConsoleView_Style_ {
+  +GetView(): ConsoleView&
+  -style_: Style
+  -view_: ConsoleView
+}
+interface CellStyle {
+  +GetSymbol(kind): char
+  +GetColor(kind, mode): string
+}
+class CellStyleTable {
+  #SetSymbol(kind, symbol)
+  #SetColor(kind, mode, code)
+  #FillStandard()
+}
+class StandardStyle {
+}
+class FileStyle {
+  -Load(path)  // style.txt
+}
+
+GameEventListener <|-- GameObserver
+GameObserver <|.. EventBroadcaster
+GameObserver <|.. ConsoleView
+EventBroadcaster o-- ConsoleView
+StyledConsoleView_Style_ *-- ConsoleView
+ConsoleView o-- CellStyle : стиль
+CellStyle <|.. CellStyleTable
+CellStyleTable <|-- StandardStyle
+CellStyleTable <|-- FileStyle
+@enduml

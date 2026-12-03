@@ -1,0 +1,70 @@
+@startuml 02_game_levels
+title Игра и источники уровней
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface GameSession {
+  +Run(): SessionResult
+  +GetMode(): GameMode
+  +GetWorld(): const GameWorld&
+}
+class "Game<LevelSource>" as Game_LevelSource_ {
+  +Run(): SessionResult
+  -HandleTurnOutcome(outcome)
+  -CheckProgress()
+  -level_source_: LevelSource
+  -world_: unique_ptr<GameWorld>
+}
+class SessionFactory {
+  +CreateNew(mode, difficulty)
+  +Restore(LoadedGame)
+}
+class FixedLevelSource {
+  +HasLevel(n): bool
+  +CreateLevel(n, difficulty)
+  -blueprints_: vector<LevelBlueprint>
+}
+class "RandomLevelSource<N>" as RandomLevelSource_N_ {
+  +HasLevel(n): bool  // n <= N
+  +CreateLevel(n, difficulty)
+}
+class EndlessLevelSource {
+  +HasLevel(n): bool  // всегда
+  +CreateLevel(n, difficulty)
+}
+class LevelFileReader {
+  +Read(): vector<LevelBlueprint>
+}
+class LevelBlueprint {
+  +GetSymbol(position): char
+  -CheckShape(), CheckFactories()
+}
+class RandomLevelGenerator {
+  +Generate(parameters): Level
+  +PlaceCellStatuses(field)
+}
+class Difficulty {
+  +GetLevelParameters(n)
+  +HasModifier(modifier): bool
+  -modifiers_: vector<DifficultyModifier>
+}
+class Level {
+  +GetField(): Field&
+  +GetEnemies()
+  +AdvanceFactories(...)
+}
+
+GameSession <|.. Game_LevelSource_
+Game_LevelSource_ <.. SessionFactory : создаёт
+Game_LevelSource_ *-- FixedLevelSource : LevelSource =
+Game_LevelSource_ *-- RandomLevelSource_N_ : или
+Game_LevelSource_ *-- EndlessLevelSource : или
+Difficulty <-- Game_LevelSource_
+LevelFileReader <.. FixedLevelSource : читает levels.txt
+FixedLevelSource *-- LevelBlueprint
+RandomLevelSource_N_ *-- RandomLevelGenerator
+EndlessLevelSource *-- RandomLevelGenerator
+LevelBlueprint <.. LevelFileReader : создаёт
+Level <.. RandomLevelGenerator : создаёт
+Level <.. FixedLevelSource : создаёт
+@enduml
